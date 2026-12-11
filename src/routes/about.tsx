@@ -4,7 +4,7 @@ export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
       { title: "About · NeuroStride AI" },
-      { name: "description", content: "A final-year engineering project combining biomedical engineering, deep learning and computer vision for early Parkinson's screening." },
+      { name: "description", content: "A final-year engineering project combining biomedical engineering, deep learning and computer vision for video-based movement analysis in research and assessment support." },
       { property: "og:title", content: "About · NeuroStride AI" },
       { property: "og:description", content: "A research prototype combining biomedical engineering and AI for movement assessment support and research." },
     ],
@@ -20,8 +20,8 @@ function AboutPage() {
         AI meets biomedical engineering
       </h1>
       <p className="mt-4 text-muted-foreground">
-        NeuroStride AI is a next-generation research platform designed for early, non-invasive
-        screening of Parkinson&apos;s Disease. It fuses computer vision, deep learning, and
+        NeuroStride AI is a next-generation research platform designed for non-invasive, video-based
+        movement analysis to support research and assessment. It does not diagnose or screen for disease. It fuses computer vision, deep learning, and
         biomechanical modeling into a single, elegant workflow — accessible from any browser.
       </p>
       <div className="mt-8 space-y-6">

@@ -58,7 +58,7 @@ export function exportCSV(result: AnalysisResult, patient?: PatientInfo) {
     ["Risk Level", result.riskLevel],
     ["Prediction Confidence", available(result.confidence, "%", 100)],
     ["Risk Model", result.model ? `${result.model.id} v${result.model.version} (${result.model.method})` : "n/a"],
-    ["Model Clinically Validated", result.model ? (result.model.validated ? "Yes" : "No — research/screening use only") : "n/a"],
+    ["Model Clinically Validated", result.model ? (result.model.validated ? "Yes" : "No — research/assessment-support use only") : "n/a"],
     ["Analysis Quality Score", result.qualityScore != null ? `${result.qualityScore}%` : "n/a"],
     [],
   ];
@@ -227,7 +227,7 @@ export function exportPDF(result: AnalysisResult, patient?: PatientInfo, meta?: 
       result.model
         ? result.model.validated
           ? "Trained and validated"
-          : "Not clinically validated — research/screening indicator only"
+          : "Not clinically validated — research/assessment-support indicator only"
         : "Not recorded"],
     ["Parameters Normal / Borderline / Abnormal",
       s.counts.normal == null ? "Not available" : `${s.counts.normal} / ${s.counts.borderline} / ${s.counts.abnormal}`],
@@ -331,7 +331,7 @@ export function exportPDF(result: AnalysisResult, patient?: PatientInfo, meta?: 
   const disclaimer =
     "Healthy adult gait reference values are derived from internationally accepted clinical gait analysis literature, rehabilitation guidelines, and validated biomechanical research aligned with World Health Organization guidance. These values are intended for clinical comparison and educational decision support only. This AI system is not a substitute for diagnosis, treatment, or medical advice from a qualified neurologist or healthcare professional. All results should be interpreted alongside a comprehensive clinical examination. " +
     (result.model && !result.model.validated
-      ? "The risk score in this report was produced by a transparent, non-validated screening heuristic that aggregates deviations from healthy reference ranges; it has not been trained or validated on clinically labelled Parkinson's data and must not be read as a diagnosis or probability of disease. "
+      ? "The risk score in this report was produced by a transparent, non-validated assessment-support heuristic that aggregates deviations from healthy reference ranges; it has not been trained or validated on clinically labelled Parkinson's data and must not be read as a diagnosis or probability of disease. "
       : "") +
     "Spatial measurements are only expressed in real-world units when a calibration reference (subject height or a known in-frame distance) was provided; otherwise they are relative image-space values.";
   const dLines = doc.splitTextToSize(disclaimer, pageW - margin * 2);

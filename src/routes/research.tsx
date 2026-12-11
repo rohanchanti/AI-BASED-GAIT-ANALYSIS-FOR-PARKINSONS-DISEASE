@@ -11,7 +11,7 @@ export const Route = createFileRoute("/research")({
   head: () => ({
     meta: [
       { title: "Research · NeuroStride AI" },
-      { name: "description", content: "The clinical rationale, models, and pipelines behind NeuroStride AI's Parkinson's screening from gait and facial video." },
+      { name: "description", content: "The clinical rationale, models, and pipelines behind NeuroStride AI's video-based movement analysis for research and assessment support." },
       { property: "og:title", content: "Research · NeuroStride AI" },
       { property: "og:description", content: "The clinical rationale, models, and pipelines behind NeuroStride AI." },
     ],

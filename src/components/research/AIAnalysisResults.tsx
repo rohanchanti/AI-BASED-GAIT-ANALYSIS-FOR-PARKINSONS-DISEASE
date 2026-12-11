@@ -108,7 +108,7 @@ export function AIAnalysisResults({ result, pose, analysisId, analysisTimestamp 
       </div>
 
       <p className="text-[11px] leading-snug text-muted-foreground">
-        Research screening of movement characteristics and gait features. These analysis findings
+        Research assessment support for movement characteristics and gait features. These analysis findings
         are not a diagnosis of Parkinson&apos;s disease or any other condition.
       </p>
 

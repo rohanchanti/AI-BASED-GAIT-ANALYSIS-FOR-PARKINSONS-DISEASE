@@ -210,7 +210,7 @@ function ReportsPage() {
 
             <div className="rounded-xl border border-warning/30 bg-warning/5 p-4 text-sm leading-relaxed text-muted-foreground">
               <strong className="text-foreground">Limitations / disclaimer:</strong>{" "}
-              This system is intended for research and screening support and is not a standalone diagnostic system.
+              This system is intended for research and assessment support and is not a standalone diagnostic system.
             </div>
           </div>
         )}

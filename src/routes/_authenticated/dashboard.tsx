@@ -439,7 +439,7 @@ function DashboardPage() {
                 {stored.result.model.id} v{stored.result.model.version} — a transparent{" "}
                 {stored.result.model.method} that aggregates deviations from healthy reference ranges. It has
                 not been trained or validated on clinically labelled Parkinson's data, so it is a research
-                screening indicator, not a diagnostic probability.
+                assessment-support indicator, not a diagnostic probability.
               </p>
             )}
             <p className="mt-3">
@@ -553,7 +553,7 @@ function DashboardOverview({
             </div>
           </div>
           <p className="mt-4 border-t border-border/60 pt-4 text-xs leading-relaxed text-muted-foreground">
-            Findings describe measured movement characteristics for research screening and do not provide a medical diagnosis.
+            Findings describe measured movement characteristics for research and assessment support and do not provide a medical diagnosis.
           </p>
         </div>
       </div>
