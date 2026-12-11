@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArrowDown, BookOpen, FlaskConical, Cpu, Waves } from "lucide-react";
 import { loadDataset, trainModel } from "@/lib/voice-model";
 import { useQuery } from "@tanstack/react-query";
+import { ReferenceDatasetsSection } from "@/components/research/ReferenceDatasetsSection";
 import { supabase } from "@/integrations/supabase/client";
 import { combinedSummary, summarizeDataset, type GroupStat, type TimingRow } from "@/lib/reference-timing";
 
@@ -298,6 +299,7 @@ function ReferenceDataSection() {
         </div>
       </div>
       <ReferenceTimingSummaries />
+      <ReferenceDatasetsSection />
       <div className="mt-4 glass rounded-2xl p-5 text-sm">
         <div className="font-medium">Validation status of the video gait engine</div>
         <p className="mt-1 text-xs text-muted-foreground">
