@@ -5,6 +5,8 @@ import { validateSubjectFields } from "@/lib/subject-validation";
 import { subjectInformationSchema, ACQUISITION_CONSENT_VERSION } from "@/lib/subject-information";
 import { JOB_STATUS_COLUMNS, shouldCreateReanalysis, withFeatureMethods } from "@/lib/analysis-storage";
 import { parametersWithFrameRate } from "@/lib/gait-engine/frame-rate";
+import { validateGaitResults } from "@/lib/result-sanity";
+import { recoverStaleRuns } from "@/lib/stale-jobs.server";
 import { VIDEO_LIMITS, ALLOWED_MIME, sniffContainer, canTransition, PROTOCOLS, SUCCESS_STATUSES, type JobStatus } from "@/lib/video-config";
 
 const BUCKET = "recordings";
@@ -39,6 +41,7 @@ export const createAnalysisJob = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => createInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    await recoverStaleRuns(supabase, userId);
     if (data.subjectRecordId) {
       subjectInformationSchema.parse({
       subjectName: data.subject.name, subjectId: data.subject.subjectId,
@@ -275,9 +278,15 @@ export const saveJobResults = createServerFn({ method: "POST" })
     if (error || !run) throw new Error("Job not found.");
     if (run.status !== "processing" && run.status !== "running") throw new Error(`Job is ${run.status}; results not saved.`);
     const blockingIssues = (data.qualityReport?.issues ?? []).filter((issue: { severity?: string }) => issue.severity === "blocking");
-    const needsBetterVideo = data.status === "needs_better_video" || data.qualityReport?.status === "fail" || blockingIssues.length > 0;
+    const claimsSuccess = data.status === "completed" || data.status === "completed_with_warnings";
+    // Server sanity check: runs before any feature is stored; statuses are never promoted here.
+    const sanity = claimsSuccess ? validateGaitResults(data.engine, data.video.fps) : null;
+    const sanityFailed = !!sanity && !sanity.ok;
+    const needsBetterVideo = sanityFailed || data.status === "needs_better_video" || data.qualityReport?.status === "fail" || blockingIssues.length > 0;
     const finalStatus = needsBetterVideo ? "needs_better_video" : data.status;
-    const rejectionReason = needsBetterVideo
+    const rejectionReason = sanityFailed
+      ? sanity.failures.join("; ").slice(0, 1000)
+      : needsBetterVideo
       ? blockingIssues.map((issue: { message?: string }) => issue.message).filter(Boolean).join(" ").slice(0, 1000) || data.error || "Recording did not meet minimum data quality."
       : data.error ?? null;
     const now = new Date().toISOString();
@@ -320,7 +329,11 @@ export const saveJobResults = createServerFn({ method: "POST" })
         quality_report: data.qualityReport,
         quality_metrics: data.pose?.quality ?? data.qualityReport,
         // The gait-results trigger writes the feature array first; retain it with frame-rate provenance.
-        parameters: parametersWithFrameRate(data.engine?.parameters ?? data.result?.parameters ?? run.parameters, data.video.fps) as import("@/integrations/supabase/types").Json,
+        parameters: {
+          ...parametersWithFrameRate(data.engine?.parameters ?? data.result?.parameters ?? run.parameters, data.video.fps),
+          server_checked: true,
+          server_checks: sanity?.checks ?? [],
+        } as import("@/integrations/supabase/types").Json,
         error_message: rejectionReason,
         completed_at: now,
         heartbeat_at: now,
@@ -350,6 +363,10 @@ export const discardFailedUpload = createServerFn({ method: "POST" })
     await supabase.from("audit_log").insert({ actor_id: userId, action: "upload_discarded", entity: "recordings", entity_id: run.recording_id, details: { run_id: run.id, reason: data.reason ?? null } });
     return { ok: true };
   });
+
+export const recoverStaleJobs = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => ({ recovered: await recoverStaleRuns(context.supabase, context.userId) }));
 
 export const listJobs = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

@@ -29,3 +29,4 @@
 
 - Gait timing filters per-foot step/stride intervals before statistics and exposes filter provenance in engine and quality summaries; derived statuses inherit the weakest input. Why: missed or doubled contacts must not produce falsely reliable timing outputs.
 - Pose timing reliability uses consecutive video-clock timestamps, not configured sampling FPS; run parameters retain feature snapshots with measured FPS/source. Why: irregular sampling must not yield reliable timing or lose provenance.
+- Saved gait results pass server plausibility checks (`src/lib/result-sanity.ts`) in saveJobResults before storage; failures become needs_better_video, and stale queued/processing runs are marked failed on Jobs load and job creation, never deleted. Why: client-reported results and abandoned jobs must not appear as completed.

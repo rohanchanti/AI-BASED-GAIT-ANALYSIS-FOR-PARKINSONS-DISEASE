@@ -1,10 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { RotateCcw, X, Eye, RefreshCw } from "lucide-react";
-import { listJobs, updateJobStatus, getJobFileUrl, getJobResult } from "@/lib/jobs.functions";
+import { listJobs, recoverStaleJobs, updateJobStatus, getJobFileUrl, getJobResult } from "@/lib/jobs.functions";
 import { ProcessingScreen, type JobRequest } from "@/components/ProcessingScreen";
 import { STATUS_LABEL, TERMINAL, isStale, protocolById, type JobStatus } from "@/lib/video-config";
 import { ANALYSIS_VERSIONS } from "@/lib/analysis-version";
@@ -47,7 +47,12 @@ function JobsPage() {
   const navigate = useNavigate();
   const [rerun, setRerun] = useState<{ file: File; job: JobRequest; mode: string; subject: Record<string, any> } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const recover = useServerFn(recoverStaleJobs);
   const q = useQuery({ queryKey: ["jobs"], queryFn: () => list(), refetchInterval: 15000 });
+  useEffect(() => {
+    recover().then((r) => { if (r.recovered) q.refetch(); }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function cancel(id: string) {
     const r = await update({ data: { runId: id, status: "cancelled", error: "Cancelled by user." } });
@@ -161,7 +166,12 @@ function JobsPage() {
                   {!terminal && !stale ? ` · ${Math.round(Number(j.progress) * 100)}%` : ""}
                 </span>
               </div>
-              {j.error_message && <p className="mt-2 text-xs text-destructive">{j.error_message}</p>}
+              {(j.status === "failed" || j.status === "needs_better_video") ? (
+                <p className="mt-2 text-xs text-destructive">
+                  {j.status === "failed" ? "Why it failed: " : "Why a better video is needed: "}
+                  {j.error_message || (j.status === "failed" ? "The analysis stopped without a recorded reason." : "The recording did not meet the minimum quality checks.")}
+                </p>
+              ) : j.error_message && <p className="mt-2 text-xs text-destructive">{j.error_message}</p>}
               {issues.length > 0 && (
                 <ul className="mt-3 space-y-1 text-xs">
                   {issues.map((i, k) => (
