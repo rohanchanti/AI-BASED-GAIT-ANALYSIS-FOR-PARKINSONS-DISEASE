@@ -35,6 +35,7 @@ import { FacialAnalysisResults } from "@/components/facial/FacialAnalysisResults
 import type { PoseAnalysis } from "@/types/gait";
 import { toast } from "sonner";
 import { logAccess } from "@/lib/audit.functions";
+import { firstReason, gaitTileState, isCompletedAnalysis, plainLanguageReason, qualityIssues } from "@/lib/dashboard-presentation";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -89,6 +90,8 @@ type HistoryReport = {
   patient_name: string | null;
   created_at: string;
   status?: string;
+  error_message?: string | null;
+  quality_metrics?: unknown;
 };
 
 
@@ -146,7 +149,7 @@ function DashboardPage() {
   }, [selectedRun?.id, stored?.patient_name, stored?.patient_age, stored?.patient_gender]);
   const history: HistoryReport[] = records.runs.map((run): HistoryReport => {
     const result = run.gait_results?.result_payload as unknown as AnalysisResult | null;
-    return { id: run.analysis_code ?? run.id, kind: run.recordings?.modality ?? "gait", mode: run.analysis_mode ?? "", probability: result?.probability ?? null, confidence: result?.confidence ?? null, risk_level: result?.riskLevel ?? "Not available", patient_name: null, created_at: run.started_at, status: run.status };
+    return { id: run.analysis_code ?? run.id, kind: run.recordings?.modality ?? "gait", mode: run.analysis_mode ?? "", probability: result?.probability ?? null, confidence: result?.confidence ?? null, risk_level: result?.riskLevel ?? "Not available", patient_name: null, created_at: run.started_at, status: run.status, error_message: run.error_message, quality_metrics: run.quality_metrics };
   }).concat(records.reports.filter((report) => !records.runs.some((run) => run.id === report.analysis_run_id)).map((report) => ({
     id: report.id, kind: report.kind, mode: report.mode, probability: report.probability, confidence: report.confidence,
     risk_level: report.risk_level, patient_name: report.patient_name, created_at: report.created_at, status: "complete",
@@ -468,8 +471,9 @@ function DashboardOverview({
 }) {
   const gaitReport = history.find((report) => report.kind === "gait");
   const facialReport = history.find((report) => report.kind === "facial");
-  const latestGait = stored?.result.kind === "gait" ? stored : gaitReport;
+  const latestGait = gaitReport;
   const latestFacial = stored?.result.kind === "facial" ? stored : facialReport;
+  const gaitTile = gaitTileState(latestGait, history.some((report) => report.kind === "gait" && isCompletedAnalysis(report.status)));
   const realTrend = [...history].filter((report) => report.kind !== "gait" && report.probability != null)
     .reverse()
     .slice(-8)
@@ -481,13 +485,16 @@ function DashboardOverview({
   const trendData = realTrend;
   const latestReport = history[0];
   const metricCount = stored?.result.parameters.filter((p) => p.patient != null).length ?? 0;
-  const completedCount = history.filter((r) => ["complete", "completed", "completed_with_warnings"].includes(r.status ?? "")).length;
+  const completedCount = history.filter((report) => isCompletedAnalysis(report.status)).length;
   const quality = stored?.result.qualityScore;
   const currentStatus = stored
     ? `${stored.result.parameters.filter((parameter) => parameter.status === "abnormal" || parameter.status === "borderline").length} features outside reference range`
     : latestReport
       ? `Latest saved ${latestReport.kind} analysis: ${latestReport.risk_level}`
       : "No completed analyses are available yet.";
+  const summaryStatus = !stored && latestReport && ["needs_better_video", "failed"].includes(latestReport.status ?? "")
+    ? `${latestReport.status === "failed" ? "Latest analysis failed" : "Latest analysis needs a better video"}: ${firstReason(latestReport.error_message)}`
+    : currentStatus;
 
   return (
     <div className="mt-8 space-y-4 print:hidden">
@@ -523,8 +530,9 @@ function DashboardOverview({
             <LatestResultCard
               icon={Footprints}
               modality="Gait"
-              available={Boolean(latestGait)}
-              detail={formatLatestDetail(latestGait)}
+              available={gaitTile.available}
+              statusLabel={gaitTile.label}
+              detail={gaitTile.detail ?? formatLatestDetail(latestGait)}
             />
             <LatestResultCard
               icon={ScanFace}
@@ -549,7 +557,7 @@ function DashboardOverview({
             </div>
             <div>
               <div className="text-sm font-medium">{stored ? "Saved result" : latestReport ? "Saved analysis activity" : "Ready for analysis"}</div>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{currentStatus}</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{summaryStatus}</p>
             </div>
           </div>
           <p className="mt-4 border-t border-border/60 pt-4 text-xs leading-relaxed text-muted-foreground">
@@ -616,6 +624,9 @@ function DashboardOverview({
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-success/40 bg-success/5 px-2 py-0.5 text-xs text-success">
                           {STATUS_LABEL[report.status ?? ""] ?? report.status}
                         </span>
+                        {["needs_better_video", "failed"].includes(report.status ?? "") && (
+                          <AnalysisFailureDetails report={report} />
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -625,6 +636,44 @@ function DashboardOverview({
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+const RECORDING_TIP = "Record 15-20 s of steady walking, side view, full body in frame, good light.";
+const REASON_PREVIEW_LENGTH = 120;
+
+function AnalysisFailureDetails({ report }: { report: HistoryReport }) {
+  const [expanded, setExpanded] = useState(false);
+  const reason = plainLanguageReason(report.error_message);
+  const issues = qualityIssues(report.quality_metrics);
+  const hasDetails = reason.length > REASON_PREVIEW_LENGTH || issues.length > 0;
+  const preview = reason.length > REASON_PREVIEW_LENGTH ? `${reason.slice(0, REASON_PREVIEW_LENGTH).trimEnd()}…` : reason;
+
+  return (
+    <div className="mt-2 max-w-sm text-left text-xs leading-relaxed text-muted-foreground">
+      <p>{expanded ? reason : preview}</p>
+      {hasDetails && (
+        <button
+          type="button"
+          className="mt-1 font-medium text-cyan underline-offset-4 hover:underline"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((value) => !value)}
+        >
+          {expanded ? "Hide details" : "Show details"}
+        </button>
+      )}
+      {expanded && issues.length > 0 && (
+        <ul className="mt-2 space-y-2 border-l border-border pl-3">
+          {issues.map((issue, index) => (
+            <li key={`${issue.message}-${index}`}>
+              <p className="text-foreground/80">{issue.message}</p>
+              {issue.advice && <p className="mt-0.5">{issue.advice}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {report.status === "needs_better_video" && <p className="mt-2 text-cyan">{RECORDING_TIP}</p>}
     </div>
   );
 }
@@ -642,11 +691,13 @@ function LatestResultCard({
   icon: Icon,
   modality,
   available,
+  statusLabel,
   detail,
 }: {
   icon: React.ElementType;
   modality: string;
   available: boolean;
+  statusLabel?: string;
   detail: string;
 }) {
   return (
@@ -656,7 +707,7 @@ function LatestResultCard({
           <Icon className="h-4 w-4 text-cyan" />
         </div>
         <span className={`text-[10px] uppercase tracking-wider ${available ? "text-success" : "text-muted-foreground"}`}>
-          {available ? "Available" : "Not available"}
+          {statusLabel ?? (available ? "Available" : "Not available")}
         </span>
       </div>
       <div className="mt-3 font-medium">{modality}</div>
