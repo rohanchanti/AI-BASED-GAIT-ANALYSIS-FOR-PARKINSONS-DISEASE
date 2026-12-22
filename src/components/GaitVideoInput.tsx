@@ -637,7 +637,7 @@ export function GaitVideoInput({ onAnalyze, busy, initial, visitId }: Props) {
               </label>
               <ul className="sm:col-span-3 space-y-1 text-xs text-muted-foreground">
                 {protocolById(protocol).instructions.map((i) => <li key={i} className="flex gap-2"><Check className="h-3.5 w-3.5 shrink-0 text-cyan" />{i}</li>)}
-                <li className="text-[11px]">Expected camera angle: {protocolById(protocol).expectedView ?? "any (front or side)"} · minimum {protocolById(protocol).minDurationSec} s</li>
+                <li className="text-[11px]">{protocolById(protocol).expectedView ? `Expected camera angle: ${protocolById(protocol).expectedView}` : "Side view recommended; full body in frame"} · minimum {protocolById(protocol).minDurationSec} s</li>
               </ul>
               <label className="block text-xs text-muted-foreground">
                 Trial number

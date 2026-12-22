@@ -86,7 +86,7 @@ function RecordingGuidelines() {
 
 const TITLE = "NeuroStride AI — AI-Assisted Multimodal Parkinsonian Movement Analysis";
 const DESCRIPTION =
-  "Quantitative analysis of gait, facial movement, and motor biomarkers from video for research and clinical decision-support applications.";
+  "Quantitative analysis of gait, facial movement, and motor biomarkers from video for research and assessment support.";
 
 export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>): { visit?: string } => (typeof s.visit === "string" && /^[0-9a-f-]{36}$/i.test(s.visit) ? { visit: s.visit } : {}),
@@ -249,7 +249,7 @@ function LandingPage() {
             </h1>
             <p className="mt-6 mx-auto max-w-2xl text-base sm:text-lg text-muted-foreground">
               Quantitative analysis of gait, facial movement, and motor biomarkers from video for
-              research and clinical decision-support applications.
+              research and assessment support.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <a
@@ -371,7 +371,7 @@ function LandingPage() {
             <div className="rounded-xl border border-border/60 p-4 text-left">
               <Sparkles className="h-5 w-5 text-purple" />
               <div className="mt-2 text-sm font-medium">Facial video</div>
-              <div className="text-xs text-muted-foreground mt-1">Facial recording (PNG, JPG supported) — uploaded with your session; facial metrics pipeline in preparation.</div>
+              <div className="text-xs text-muted-foreground mt-1">Facial analysis is not available yet</div>
             </div>
             <Link to="/voice-analysis" className="rounded-xl border border-border/60 p-4 text-left hover:border-primary/60 transition">
               <Mic className="h-5 w-5 text-purple" />

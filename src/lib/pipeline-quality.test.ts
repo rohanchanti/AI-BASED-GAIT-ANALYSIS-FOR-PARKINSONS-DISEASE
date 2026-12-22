@@ -15,7 +15,7 @@ const frame = (i = 0): PoseFrame => ({ frameNumber: i, timestamp: i / 15, landma
 function pose(): PoseAnalysisFull {
   return {
     method: "mediapipe-pose", generatedAt: "2026-10-27T00:00:00Z",
-    video: { width: 640, height: 480, durationSec: 10, sampledFps: 15, sampledFrames: 150 },
+    video: { width: 640, height: 480, durationSec: 20, sampledFps: 15, sampledFrames: 300 },
     frames: Array.from({ length: 150 }, (_, i) => frame(i)), events: [], angles: [],
     metrics: { cameraView: "side" } as PoseAnalysisFull["metrics"],
     quality: { poseConfidence: 90, bodyVisibilityScore: 100, validFramePercent: 100, continuityScore: 100,

@@ -25,3 +25,6 @@
 - [x] Connect the existing Subject Information form, optional Notes, age 18–110, inline validation and duplicate-ID rejection.
 - [x] Add required versioned consent to the same form; verified disabled analysis without consent, saved consent text/version, optional Notes and duplicate-ID errors; 61 tests passed.
 - [x] Add analysis metadata and normalized gait features with owner-only access and immutable reanalysis history; no UI changes. Verified 49 tests and rolled-back database persistence/history checks.
+
+- [x] Wording only: 15 s minimum for every walking protocol, side-view guidance, "research and assessment support" on the home page and meta descriptions, About motivation without the early-flagging claim, facial card "not available yet".
+- [ ] Pages that will not open: published site is on the 21 Nov build, which crashes when the browser blocks site storage; current version already handles it. Waiting on user to approve publishing.

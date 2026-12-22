@@ -29,8 +29,8 @@ function AboutPage() {
           <h2 className="font-display text-xl font-semibold">Motivation</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Parkinson&apos;s Disease is often diagnosed late, once symptoms are severe. Video-based
-            gait and facial analysis offer a low-cost, at-home, and objective way to flag
-            subtle motor changes years before clinical presentation.
+            analysis is being investigated as a low-cost way to measure movement
+            characteristics. No validated screening claim is made.
           </p>
         </div>
         <div className="glass rounded-2xl p-6">

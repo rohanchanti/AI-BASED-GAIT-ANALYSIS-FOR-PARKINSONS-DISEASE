@@ -113,15 +113,15 @@ export const PROTOCOLS: Protocol[] = [
     label: "Straight-line walking",
     mode: "normal",
     expectedView: null,
-    minDurationSec: 5,
-    instructions: ["Mark a straight path (e.g. 5–10 m).", "Walk at a self-selected pace from start to end.", "Record at least 3–4 full steps per leg."],
+    minDurationSec: 15,
+    instructions: ["Mark a straight path (e.g. 5–10 m).", "Walk at a self-selected pace from start to end.", "Record at least 15 s of steady walking (about 20 steps)."],
   },
   {
     id: "tug",
     label: "Timed Up and Go (TUG)",
     mode: "tug",
     expectedView: "side",
-    minDurationSec: 5,
+    minDurationSec: 15,
     instructions: ["Start seated in a chair with arms.", "Stand, walk 3 m, turn, walk back, sit down.", "Keep the chair and the 3 m line in view."],
   },
   {
@@ -129,7 +129,7 @@ export const PROTOCOLS: Protocol[] = [
     label: "10-Metre Walk Test (10MWT)",
     mode: "side",
     expectedView: "side",
-    minDurationSec: 4,
+    minDurationSec: 15,
     instructions: ["Mark 2 m acceleration, 10 m timed and 2 m deceleration zones.", "Keep both 10 m marks visible in the frame.", "Walk at a self-selected pace; the operator marks start/stop on the video afterwards."],
   },
   {
@@ -137,7 +137,7 @@ export const PROTOCOLS: Protocol[] = [
     label: "Front-view recording",
     mode: "front",
     expectedView: "front",
-    minDurationSec: 4,
+    minDurationSec: 15,
     instructions: ["Place the camera at the end of the walkway.", "Walk towards the camera.", "Keep feet and head in frame the whole time."],
   },
   {
@@ -145,7 +145,7 @@ export const PROTOCOLS: Protocol[] = [
     label: "Side-view recording",
     mode: "side",
     expectedView: "side",
-    minDurationSec: 4,
+    minDurationSec: 15,
     instructions: ["Place the camera perpendicular to the walkway.", "Walk across the frame from one side to the other.", "Keep the full body in view."],
   },
 ];
